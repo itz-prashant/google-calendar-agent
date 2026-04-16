@@ -4,7 +4,9 @@
   "type": "module",
   "private": true,
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@types/express": "^5.0.6",
+    "express": "^5.2.1"
   },
   "peerDependencies": {
     "typescript": "^5"
@@ -13,6 +15,7 @@
     "@langchain/core": "^1.1.40",
     "@langchain/groq": "^1.2.0",
     "@langchain/langgraph": "^1.2.9",
+    "googleapis": "^171.4.0",
     "zod": "^4.3.6"
   }
 }

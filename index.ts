@@ -33,7 +33,7 @@ const toolNode = new ToolNode(tools);
 
 function shouldContinue(state: typeof MessagesAnnotation.State){
     const lastMessage = state.messages[state.messages.length - 1] as AIMessage
-    console.log('lastMessage', lastMessage)
+    // console.log('lastMessage', lastMessage)
 
     if(lastMessage.tool_calls?.length){
         return 'tools'
@@ -57,7 +57,7 @@ const app = graph.compile();
 async function main(){
 
     const result = await app.invoke({
-        messages: [{role: 'user', content: 'Do you craete meeting tomorrow  with joy at 2pm' }]
+        messages: [{role: 'user', content: 'Do i have meeting today?' }]
     })
 
     console.log('Ai:', result.messages[result.messages.length - 1]?.content)
