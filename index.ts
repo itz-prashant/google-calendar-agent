@@ -4,7 +4,18 @@ import { END, MemorySaver, MessagesAnnotation, StateGraph } from "@langchain/lan
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import type { AIMessage } from "@langchain/core/messages";
 import readline from "node:readline/promises"
-
+import { CallbackHandler } from "@langfuse/langchain";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import { LangfuseSpanProcessor } from "@langfuse/otel";
+ 
+const sdk = new NodeSDK({
+  spanProcessors: [new LangfuseSpanProcessor()],
+});
+ 
+sdk.start();
+ 
+// Initialize the Langfuse CallbackHandler
+const langfuseHandler = new CallbackHandler();
 
 const tools = [createEventTool, getEventsTool];
 
@@ -60,7 +71,10 @@ const app = graph.compile({checkpointer});
 
 async function main(){
 
-  const config = {configurable: {thread_id: '1'}}
+  const config = {
+    configurable: {thread_id: '1'}, 
+    callbacks: [langfuseHandler] 
+  }
 
   const rl = readline.createInterface({input: process.stdin, output: process.stdout})
 
@@ -79,7 +93,7 @@ async function main(){
             Current timezone string = ${timeZoneString}
             `
           },
-          {role: 'user', content: userInput }
+          {role: 'user', content: userInput },
         ]
     }, config)
     console.log('Ai:', result.messages[result.messages.length - 1]?.content)
