@@ -7,11 +7,11 @@ import tokens from "./tokens.json";
 const createEventSchema = z.object({
       summary: z.string().describe('The title of the event'),
       start: z.object({
-        dateTime: z.string().describe('The start date time of the event in UTC'),
-        timeZone: z.string().describe('The start time zone of the event in UTC')
+        dateTime: z.string().describe('The  date time start of the event.'),
+        timeZone: z.string().describe('Current IANA timeZone string')
       }),
       end: z.object({
-        dateTime: z.string().describe('The end date time of the event in UTC'),
+        dateTime: z.string().describe('The date time end of the event.'),
         timeZone: z.string().describe('The end time zone of the event in UTC')
       }),
       attendees: z.array(z.object({
@@ -138,8 +138,8 @@ console.log('params', params)
       q: z.string()
         .describe(`The query to be used to get events from google calender.
             It can be one these values:Summary, description, location, attendees display name, attendees email, organiser\'s name, organiser\'s email.`),  
-        timeMin:  z.string().describe("The from dateTime in UTC format for the event"),   
-        timeMax:  z.string().describe("The to dateTime in UTC format for the event")     
+        timeMin:  z.string().describe("The from dateTime to get evnets."),   
+        timeMax:  z.string().describe("The to dateTime to get event")     
     }),
   }
 );

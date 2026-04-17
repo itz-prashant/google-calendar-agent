@@ -68,9 +68,19 @@ async function main(){
     const userInput = await rl.question("you: ")
 
     if(userInput === "bye") break
-
+        const currentTime = new Date().toLocaleString("sv-SE").replace(" ", "T")
+        const timeZoneString = Intl.DateTimeFormat().resolvedOptions().timeZone
         const result = await app.invoke({
-        messages: [{role: 'user', content: userInput }]
+        messages: [
+          {
+            role: 'system',
+            content: `You are personal assistant.
+            Current dateTime: ${currentTime}
+            Current timezone string = ${timeZoneString}
+            `
+          },
+          {role: 'user', content: userInput }
+        ]
     }, config)
     console.log('Ai:', result.messages[result.messages.length - 1]?.content)
   }
