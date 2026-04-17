@@ -1,9 +1,10 @@
 import { ChatGroq } from "@langchain/groq";
 import { createEventTool, getEventsTool } from "./tools";
-import { END, MessagesAnnotation, StateGraph } from "@langchain/langgraph";
+import { END, MemorySaver, MessagesAnnotation, StateGraph } from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import type { AIMessage } from "@langchain/core/messages";
 import readline from "node:readline/promises"
+
 
 const tools = [createEventTool, getEventsTool];
 
@@ -53,9 +54,13 @@ const graph = new StateGraph(MessagesAnnotation)
     tools: 'tools'
   })
 
-const app = graph.compile();
+const checkpointer = new MemorySaver()
+
+const app = graph.compile({checkpointer});
 
 async function main(){
+
+  const config = {configurable: {thread_id: '1'}}
 
   const rl = readline.createInterface({input: process.stdin, output: process.stdout})
 
@@ -66,7 +71,7 @@ async function main(){
 
         const result = await app.invoke({
         messages: [{role: 'user', content: userInput }]
-    })
+    }, config)
     console.log('Ai:', result.messages[result.messages.length - 1]?.content)
   }
 
