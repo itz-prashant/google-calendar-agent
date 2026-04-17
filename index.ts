@@ -3,6 +3,7 @@ import { createEventTool, getEventsTool } from "./tools";
 import { END, MessagesAnnotation, StateGraph } from "@langchain/langgraph";
 import { ToolNode } from "@langchain/langgraph/prebuilt";
 import type { AIMessage } from "@langchain/core/messages";
+import readline from "node:readline/promises"
 
 const tools = [createEventTool, getEventsTool];
 
@@ -56,11 +57,20 @@ const app = graph.compile();
 
 async function main(){
 
-    const result = await app.invoke({
-        messages: [{role: 'user', content: 'can you create a 2 hour meeting with Prashant (prashantnike.6@gmail.com) at 1pm (17 april) about frontend discussion?' }]
-    })
+  const rl = readline.createInterface({input: process.stdin, output: process.stdout})
 
+  while(true){
+    const userInput = await rl.question("you: ")
+
+    if(userInput === "bye") break
+
+        const result = await app.invoke({
+        messages: [{role: 'user', content: userInput }]
+    })
     console.log('Ai:', result.messages[result.messages.length - 1]?.content)
+  }
+
+  rl.close()
 }
 
 main()
