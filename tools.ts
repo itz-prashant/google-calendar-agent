@@ -1,7 +1,45 @@
 import { tool } from "@langchain/core/tools";
 import { google } from "googleapis";
-import z, { endsWith } from "zod";
+import z from "zod";
 import tokens from "./tokens.json";
+
+
+const createEventSchema = z.object({
+      summary: z.string().describe('The title of the event'),
+      start: z.object({
+        dateTime: z.string().describe('The start date time of the event in UTC'),
+        timeZone: z.string().describe('The start time zone of the event in UTC')
+      }),
+      end: z.object({
+        dateTime: z.string().describe('The end date time of the event in UTC'),
+        timeZone: z.string().describe('The end time zone of the event in UTC')
+      }),
+      attendees: z.array(z.object({
+        email: z.string().describe("The email of the attendee"),
+        displayName: z.string().describe("The name of the attendee")
+      }))
+    })
+
+type EventData = z.infer<typeof createEventSchema>
+
+
+// type attendee = {
+//   email: string
+//   displayName: string
+// }
+
+// type EventData = {
+//   summary: string
+//   start: {
+//     dateTime: string,
+//     timeZone: string
+//   }
+//   end: {
+//     dateTime: string,
+//     timeZone: string
+//   }
+//   attendees: attendee[]
+// }
 
 const oauth2Client = new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
@@ -14,19 +52,42 @@ oauth2Client.setCredentials(tokens);
 const calendar = google.calendar({ version: "v3", auth: oauth2Client });
 
 export const createEventTool = tool(
-  async () => {
-    return "The meeting has been created";
+  async (eventData: EventData) => {
+
+    console.log("event data", eventData)
+
+    const {summary, start, end, attendees} = eventData
+
+    const response = await calendar.events.insert({
+      calendarId: 'primary',
+      sendUpdates: "all",
+      conferenceDataVersion: 1,
+      requestBody:{
+        summary,
+        start,
+        end,
+        attendees,
+        conferenceData:{
+          createRequest: {
+            requestId: crypto.randomUUID(),
+            conferenceSolutionKey : {
+              type: 'hangoutsMeet'
+            }
+          }
+        }
+      }
+    })
+console.log("response", response)
+
+if(response.statusText == "OK"){
+  return "The meeting has been created";
+}
+    return "Could not create meeting.";
   },
   {
     name: "create-event",
     description: "Call to create calendar events",
-    schema: z.object({
-      query: z
-        .string()
-        .describe(
-          "The query to be used to create events into the google calender"
-        ),
-    }),
+    schema: createEventSchema
   }
 );
 

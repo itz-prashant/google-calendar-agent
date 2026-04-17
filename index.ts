@@ -57,7 +57,7 @@ const app = graph.compile();
 async function main(){
 
     const result = await app.invoke({
-        messages: [{role: 'user', content: 'Do i have meeting today?' }]
+        messages: [{role: 'user', content: 'can you create a 2 hour meeting with Prashant (prashantnike.6@gmail.com) at 1pm (17 april) about frontend discussion?' }]
     })
 
     console.log('Ai:', result.messages[result.messages.length - 1]?.content)
